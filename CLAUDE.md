@@ -4,6 +4,10 @@
 
 Read [README.md](README.md) first (frameworks, dev commands, deploy). This file holds the rules every change must follow; the `docs/` pages it links hold the details. This repo is **independent**: no database, no env vars, no backend of any kind.
 
+## Security headers live in `lib/security-headers.ts`
+
+`next.config.ts` sends the same Content-Security-Policy on every response, so pages stay static and CDN-cached; don't add a nonce. Everything must be same-origin apart from the PayPal campaign `<iframe>`. A new third-party script, font, image, frame or API, or a browser feature such as the camera or clipboard API, must be allowed there first. Cypress fails any test that triggers a violation.
+
 ## SEO metadata: layout files exist to attach `metadata`
 
 Most pages are client components (`'use client'`) and can't export Next's `metadata`. Instead, a thin server-component `layout.tsx` next to the page does only `export const metadata = constructSEO({ title, description, image?, noIndex? })` (from `lib/seo.ts`) and renders `children` (see `app/faq/layout.tsx`). **A new client page that needs custom SEO uses this layout-file pattern, not `generateMetadata`**; all metadata is static per route.

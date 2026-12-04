@@ -7,6 +7,10 @@ export default defineConfig({
   e2e: {
     baseUrl: 'http://localhost:3000',
     allowCypressEnv: false,
+    // Cypress strips parts of the Content-Security-Policy unless told to keep them. Don't add
+    // default-src or script-src: Cypress then adds a token for its own script, which makes the
+    // browser ignore our 'unsafe-inline' and block Next.js's inline scripts.
+    experimentalCspAllowList: ['frame-src', 'form-action'],
     setupNodeEvents(on, config) {
       installLogsPrinter(on, {
         printLogsToConsole: 'never',
