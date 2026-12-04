@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next';
+import { securityHeaders } from './lib/security-headers';
 
 const nextConfig: NextConfig = {
+  headers: async () => [{ source: '/(.*)', headers: securityHeaders() }],
   /* Image optimization settings for Vercel next/image */
   images: {
     unoptimized: process.env.NODE_ENV === 'development',

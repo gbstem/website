@@ -155,3 +155,21 @@ Follow these steps to establish a clean, predictable, local testing environment.
 - **Expected Results (Assertions)**:
   - The external First Lego League link contains the `firstlegoleague.org` domain in its `href`.
   - Computer Science recommendation link routes to `/cs` showing `"Computer Science"`.
+
+---
+
+### Section D: Security Headers
+
+**Note**: `cypress/support/e2e.ts` also fails every test in the suite that triggers a Content-Security-Policy violation, and `cypress.config.ts` stops Cypress from stripping most of the policy. Cypress can't enforce `script-src`, so check the browser console in a normal browser after changing it. `yarn cypress:run` tests the development policy; run `yarn build`, `yarn start` and `yarn cypress` to test the production one.
+
+#### Test Case 8: Verify Security Headers
+
+- **Description**: Every response carries the headers from `lib/security-headers.ts`, and the policy blocks nothing the site uses.
+- **Steps**:
+  1. Request `/`, `/donate` and `/reports/gbstem-impact.pdf` and inspect the response headers.
+  2. Visit `/`, `/donate`, `/team`, `/testimonials`, `/faq` and `/cs/python1` with the browser console open.
+  3. On `/faq`, add an `<iframe>` pointing at `https://www.paypal.com/giving/campaigns?campaign_id=test` and another pointing at `https://example.org/` from the console.
+- **Expected Results (Assertions)**:
+  - All responses carry `Content-Security-Policy`, `Permissions-Policy`, `Referrer-Policy: strict-origin-when-cross-origin` and `X-Content-Type-Options: nosniff`.
+  - The pages load with no policy violations.
+  - The PayPal frame loads and the other frame is blocked.
