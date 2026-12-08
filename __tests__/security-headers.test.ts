@@ -1,4 +1,5 @@
-/** @jest-environment node */
+/** @vitest-environment node */
+import { describe, it, expect } from 'vitest';
 import nextConfig from '@/next.config';
 import { GIVING_CAMPAIGN_CARD_URL } from '@/lib/constants';
 import { contentSecurityPolicy, PERMISSIONS_POLICY, securityHeaders } from '@/lib/security-headers';

@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { interpolateColor } from '@/lib/colors';
 
 describe('colors lib', () => {

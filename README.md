@@ -24,7 +24,7 @@ This project relies on several key modern web technologies:
 - **[TypeScript](https://www.typescriptlang.org/)**: A strongly typed programming language that builds on JavaScript, giving you better tooling and strict type-checking at any scale.
 - **[Tailwind CSS](https://tailwindcss.com/)**: A utility-first CSS framework packed with classes that can be composed to build any design, directly in your markup. It is the site's only styling system; the colors, font sizes and breakpoints it uses are defined in `app/globals.css`.
 - **[Headless UI](https://headlessui.com/)**: Unstyled, accessible React components for the interactive pieces Tailwind can't do alone: the navigation dropdowns (`Menu`) and the team bio popup (`Dialog`). You style them with Tailwind classes like any other element.
-- **[Jest](https://jestjs.io/) & [React Testing Library](https://testing-library.com/)**: Our primary testing suite. We use Jest to write unit tests for components to ensure they render properly and maintain high code coverage, preventing regressions as the codebase is passed between different high school maintainers.
+- **[Vitest](https://vitest.dev/) & [React Testing Library](https://testing-library.com/)**: Our unit test runner (see [Writing unit tests](#writing-unit-tests)). We write unit tests for components to ensure they render properly and maintain high code coverage, preventing regressions as the codebase is passed between different high school maintainers.
 - **[Cypress](https://www.cypress.io/)**: Used for end-to-end integration tests, ensuring the live site functions correctly in a real browser.
 
 ## Getting Started with Development
@@ -61,6 +61,24 @@ yarn start
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result for `yarn dev` or `yarn start`. You can start editing any page or component, and when running in `yarn dev` mode, your changes will be reflected in the browser automatically.
+
+### Writing unit tests
+
+Unit tests live in `__tests__/` and run with [Vitest](https://vitest.dev/), configured in `vitest.config.mts`.
+
+```bash
+yarn test                                 # run every unit test once
+npx vitest                                # watch mode: re-runs the affected tests as you save
+npx vitest run __tests__/faq.test.tsx     # just one file
+```
+
+The setup favours tests a newcomer can read and trust over raw speed:
+
+- **Nothing is global.** Each file imports what it uses: `import { describe, it, expect, vi } from 'vitest'`.
+- **Every test starts with fresh mocks.** Before each test, Vitest clears every mock's recorded calls, resets `vi.fn()`s to the implementation they were created with, and puts back anything replaced with `vi.spyOn`, `vi.stubGlobal` or `vi.stubEnv`. One test's `mockReturnValue` can't leak into the next, and you don't need `vi.clearAllMocks()` in a `beforeEach`. The flip side is that behaviour a mock should always have belongs in `vi.fn(impl)` or in a `beforeEach`, never in a `.mockReturnValue(...)` at the top of the file, which is wiped before the first test.
+- **`vi.mock(...)` runs before your imports**, wherever it is written in the file, so the module under test only ever sees the mock. A variable that a mock factory uses straight away must be created with `vi.hoisted(() => ...)` (see the Vitest docs for [`vi.hoisted`](https://vitest.dev/api/vi.html#vi-hoisted)). A module's default export goes under a `default` key: `vi.mock('./Thing', () => ({ default: FakeThing }))`.
+- `__tests__/setup.ts` runs before each test file: it adds the DOM matchers (`toBeInTheDocument()` etc.) and empties the page after each test.
+- Vitest throws if code reads an export that a `vi.mock` factory didn't define. The error names the missing export, which you can add to the factory.
 
 ## Updating Dependencies
 
@@ -119,7 +137,7 @@ Below is an alphabetical list of the top-level directories and significant confi
 - **`.husky/`**: Configuration for Husky, managing Git hooks like pre-commit formatting and linting.
 - **`.next/`**: Automatically generated directory containing Next.js build output, route manifests, and cache.
 - **`.vscode/`**: Contains Visual Studio Code workspace configuration settings, recommended extensions, and tasks.
-- **`__tests__/`**: Contains all of our Jest unit tests. Tests are organized generally by route or component domain (e.g. `programs.test.tsx`, `components.test.tsx`).
+- **`__tests__/`**: Contains all of our Vitest unit tests, plus `setup.ts`, which runs before each test file. Tests are organized generally by route or component domain (e.g. `programs.test.tsx`, `components.test.tsx`).
 - **`app/`**: The core Next.js App Router directory. This handles the application's URL routing. Each subdirectory (like `cs/`, `math/`) with a `page.tsx` file inside represents a distinct page on the site.
 - **`components/`**: Reusable React UI components that are imported across multiple pages (e.g., `Navigation.tsx`, `Footer.tsx`, `ClassPage.tsx`). Keeping logic componentized keeps our page files clean.
 - **`cypress/`**: Contains our Cypress end-to-end integration tests and configurations, verifying the live site functions correctly in a real browser.
@@ -140,8 +158,6 @@ Below is an alphabetical list of the top-level directories and significant confi
 - **`CLAUDE.md`**: The conventions every AI coding session needs, linking to topic guides in `docs/` for the details.
 - **`cypress.config.ts`**: The configuration file for our Cypress end-to-end testing environment.
 - **`eslint.config.mjs`**: Configuration rules for ESLint, ensuring consistent code style and checking for common errors across the project.
-- **`jest.config.ts`**: The configuration file for our Jest testing environment, specifically tailored to work alongside Next.js.
-- **`jest.setup.ts`**: Initial setup code that runs before our Jest tests, importing tools like `@testing-library/jest-dom` for custom DOM matchers.
 - **`LICENSE.md`**: License terms under which this project's code is distributed.
 - **`next-env.d.ts`**: Automatically generated TypeScript declaration file that ensures the Next.js types are picked up by the compiler. Do not edit manually.
 - **`next-sitemap.config.js`**: Configuration settings for `next-sitemap` to generate dynamic XML sitemaps and robots.txt.
@@ -149,6 +165,7 @@ Below is an alphabetical list of the top-level directories and significant confi
 - **`package.json`**: Defines the project's details, scripts (like `yarn dev`), and dependencies (the npm packages we rely on).
 - **`postcss.config.mjs`**: Configuration for PostCSS, typically used for transforming CSS with plugins.
 - **`README.md`**: You are reading this file! It contains the project's onboarding documentation.
+- **`vitest.config.mts`**: The unit test configuration. Next.js builds the app itself, so Vitest is the only thing that reads it.
 - **`TEST_PLAN.md`**: Detailed markdown document describing the manual and Cypress automated E2E test scenarios.
 - **`tsconfig.json`**: Configuration settings for the TypeScript compiler, including our path aliases (like `@/` mapping to the root).
 - **`yarn.lock`**: An automatically generated file that locks down the exact versions of dependencies used, ensuring that all developers have identical, reproducible environments.

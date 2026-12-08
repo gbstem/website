@@ -1,19 +1,19 @@
+import { describe, it, expect, vi } from 'vitest';
 import Team from '@/app/team/page';
 import teamMembers from '@/lib/teamMembers';
-import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import fs from 'fs';
 import path from 'path';
 
-jest.mock('@/components/team/TeamMemberCard', () => {
-  return function MockTeamMemberCard(props: { name: string; role: string }) {
+vi.mock('@/components/team/TeamMemberCard', () => ({
+  default: function MockTeamMemberCard(props: { name: string; role: string }) {
     return (
       <div data-testid="mock-team-member-card">
         {props.name} - {props.role}
       </div>
     );
-  };
-});
+  },
+}));
 
 describe('Team Page', () => {
   it('renders the team page header', () => {

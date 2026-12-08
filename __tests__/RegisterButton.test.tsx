@@ -1,4 +1,4 @@
-import '@testing-library/jest-dom';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
 import RegisterButton from '@/components/RegisterButton';
@@ -10,7 +10,7 @@ import {
 } from '@/lib/constants';
 
 /**
- * Unlike the other date-dependent tests on the site, this one does not `jest.mock('@/lib/constants')`
+ * Unlike the other date-dependent tests on the site, this one does not `vi.mock('@/lib/constants')`
  * with a hand-written calendar. It moves the clock instead and reads the real dates out of
  * `lib/semesterDates.json`, because the thing being tested *is* that the button follows that file:
  * a mocked `currentSemesterStatus` would keep passing if the button were wired to the wrong field,
@@ -22,14 +22,14 @@ import {
 const DAY = 24 * 60 * 60 * 1000;
 
 const renderOn = (when: Date) => {
-  jest.useFakeTimers();
-  jest.setSystemTime(when);
+  vi.useFakeTimers();
+  vi.setSystemTime(when);
   const view = render(<RegisterButton />);
   return view;
 };
 
 afterEach(() => {
-  jest.useRealTimers();
+  vi.useRealTimers();
 });
 
 describe('RegisterButton', () => {
@@ -85,7 +85,7 @@ describe('RegisterButton', () => {
       const { container, unmount } = renderOn(when);
       expect(container.innerHTML).not.toContain('forms.gle');
       unmount();
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   });
 });

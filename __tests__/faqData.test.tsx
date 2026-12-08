@@ -1,5 +1,5 @@
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import type { SemesterStatus } from '@/lib/constants';
-import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 
 /**
@@ -42,8 +42,8 @@ async function renderAnswer(
   statusOverrides: Partial<typeof BASE_STATUS> = {},
   constantOverrides: Partial<typeof BASE_CONSTANTS> = {}
 ) {
-  jest.resetModules();
-  jest.doMock('@/lib/constants', () => ({ ...BASE_CONSTANTS, ...constantOverrides }));
+  vi.resetModules();
+  vi.doMock('@/lib/constants', () => ({ ...BASE_CONSTANTS, ...constantOverrides }));
   const { generalFaq, otherFaq } = await import('@/lib/faqData');
   const status = { ...BASE_STATUS, ...statusOverrides } as SemesterStatus;
   const entry = (section === 'general' ? generalFaq(status) : otherFaq(status)).find((pair) =>
@@ -54,8 +54,8 @@ async function renderAnswer(
 }
 
 afterEach(() => {
-  jest.resetModules();
-  jest.dontMock('@/lib/constants');
+  vi.resetModules();
+  vi.doUnmock('@/lib/constants');
 });
 
 const REGISTER = /^How do I register for the program\?$/;

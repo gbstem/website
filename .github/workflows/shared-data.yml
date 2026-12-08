@@ -2,7 +2,7 @@ name: Shared data
 
 # `lib/courses.json` and `lib/semesterDates.json` are verbatim copies of the admin repo's
 # `src/lib/data/` originals, replaced wholesale at each semester rollover (see "Adding a New
-# Semester" in admin's README). Nothing in this repo can verify that: a Jest test can only see
+# Semester" in admin's README). Nothing in this repo can verify that: a unit test can only see
 # this checkout, so `__tests__/courses.test.tsx` and `__tests__/constants.test.ts` check the
 # *shape* of the copies and how the site uses them, never whether they still match the master.
 # That is this job.

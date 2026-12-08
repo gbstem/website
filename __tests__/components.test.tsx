@@ -1,4 +1,4 @@
-import '@testing-library/jest-dom';
+import { describe, it, expect, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
@@ -46,17 +46,17 @@ describe('Global Components', () => {
   });
 
   it('renders Slideshow with banner style and captures interval', () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     render(
-      <Slideshow slides={['img1.jpg', 'img2.jpg']} captions={['Cap1', 'Cap2']} banner={true} />
+      <Slideshow slides={['/img1.jpg', '/img2.jpg']} captions={['Cap1', 'Cap2']} banner={true} />
     );
     expect(screen.getByAltText('Cap1')).toBeInTheDocument();
 
     act(() => {
-      jest.advanceTimersByTime(3000);
+      vi.advanceTimersByTime(3000);
     });
 
     expect(screen.getByAltText('Cap2')).toBeInTheDocument();
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 });

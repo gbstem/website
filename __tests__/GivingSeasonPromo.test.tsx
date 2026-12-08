@@ -1,4 +1,4 @@
-import '@testing-library/jest-dom';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import GivingSeasonPromo, {
   GIVING_PROMO_END,
@@ -13,8 +13,8 @@ import { GIVING_CAMPAIGN_CARD_URL, GIVING_CAMPAIGN_URL } from '@/lib/constants';
  * real campaign dates.
  */
 const renderOn = (when: Date, variant: 'compact' | 'card' = 'compact') => {
-  jest.useFakeTimers();
-  jest.setSystemTime(when);
+  vi.useFakeTimers();
+  vi.setSystemTime(when);
   return render(<GivingSeasonPromo variant={variant} />);
 };
 
@@ -22,7 +22,7 @@ const heading = () =>
   screen.queryByRole('heading', { name: /Celebrate Giving Season with gbSTEM/i });
 
 afterEach(() => {
-  jest.useRealTimers();
+  vi.useRealTimers();
 });
 
 describe('GivingSeasonPromo Component', () => {

@@ -1,6 +1,7 @@
 /**
- * @jest-environment node
+ * @vitest-environment node
  */
+import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 
@@ -15,8 +16,7 @@ import path from 'path';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let sharp: any;
 try {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  sharp = require('sharp');
+  sharp = (await import('sharp')).default;
 } catch {
   sharp = null;
 }
