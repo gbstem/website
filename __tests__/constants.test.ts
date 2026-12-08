@@ -1,3 +1,4 @@
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import {
   CURRENT_SEMESTER,
   NEXT_SEMESTER,
@@ -145,8 +146,8 @@ describe('semesterPhaseOn', () => {
   };
 
   async function walkTheYear(dates: typeof FALL_26) {
-    jest.resetModules();
-    jest.doMock('@/lib/semesterDates.json', () => dates);
+    vi.resetModules();
+    vi.doMock('@/lib/semesterDates.json', () => ({ default: dates }));
     const { semesterPhaseOn } = await import('@/lib/constants');
     const days: Array<{ date: Date; phase: string }> = [];
     for (const d = new Date('01/01/26'); d <= new Date('12/31/26'); d.setDate(d.getDate() + 1)) {
@@ -157,8 +158,8 @@ describe('semesterPhaseOn', () => {
   }
 
   afterEach(() => {
-    jest.resetModules();
-    jest.dontMock('@/lib/semesterDates.json');
+    vi.resetModules();
+    vi.doUnmock('@/lib/semesterDates.json');
   });
 
   const PHASES = [
@@ -256,15 +257,15 @@ describe('semesterStatusOn / currentSemesterStatus', () => {
   };
 
   async function loadWithFall26() {
-    jest.resetModules();
-    jest.doMock('@/lib/semesterDates.json', () => FALL_26);
+    vi.resetModules();
+    vi.doMock('@/lib/semesterDates.json', () => ({ default: FALL_26 }));
     return import('@/lib/constants');
   }
 
   afterEach(() => {
-    jest.useRealTimers();
-    jest.resetModules();
-    jest.dontMock('@/lib/semesterDates.json');
+    vi.useRealTimers();
+    vi.resetModules();
+    vi.doUnmock('@/lib/semesterDates.json');
   });
 
   it('agrees with semesterPhaseOn on every day of the year', async () => {
@@ -293,17 +294,17 @@ describe('semesterStatusOn / currentSemesterStatus', () => {
    */
   it('answers from the clock at call time, not from module load', async () => {
     const { currentSemesterStatus } = await loadWithFall26();
-    jest.useFakeTimers();
+    vi.useFakeTimers();
 
-    jest.setSystemTime(new Date('08/04/26'));
+    vi.setSystemTime(new Date('08/04/26'));
     expect(currentSemesterStatus().phase).toBe('before-registration');
     expect(currentSemesterStatus().registrationOpen).toBe(false);
 
-    jest.setSystemTime(new Date('09/01/26'));
+    vi.setSystemTime(new Date('09/01/26'));
     expect(currentSemesterStatus().phase).toBe('registration-open');
     expect(currentSemesterStatus().registrationOpen).toBe(true);
 
-    jest.setSystemTime(new Date('12/21/26'));
+    vi.setSystemTime(new Date('12/21/26'));
     expect(currentSemesterStatus().phase).toBe('semester-over');
     expect(currentSemesterStatus().semesterIsOver).toBe(true);
   });

@@ -1,4 +1,4 @@
-import '@testing-library/jest-dom';
+import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/react';
 
 import ClassPage0 from '@/app/cs/python1/page';

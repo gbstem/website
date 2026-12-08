@@ -47,7 +47,7 @@ ESLint includes `eslint-plugin-prettier`, so **Prettier formatting violations fa
 
 ## Testing
 
-Jest + React Testing Library, `__tests__/*.test.tsx` named after the component/page under test. Pages and components are rendered directly (`import Faq from '@/app/faq/page'`) with no routing or data mocking; assertions use `screen.getByRole`/`getByText` and matchers like `toHaveStyle`/`toHaveAttribute`. Name blocks `describe('<Name> Component'|'<Name> Page', ...)` / `it('renders ...')`.
+Vitest + React Testing Library, `__tests__/*.test.tsx` named after the component/page under test. Import test functions from `'vitest'` (no globals); mocks are reset before every test (`vitest.config.mts`), and a mocked default export goes under a `default` key. Pages and components are rendered directly (`import Faq from '@/app/faq/page'`) with no routing or data mocking; assertions use `screen.getByRole`/`getByText` and matchers like `toHaveStyle`/`toHaveAttribute`. Name blocks `describe('<Name> Component'|'<Name> Page', ...)` / `it('renders ...')`.
 
 ## Misc gotcha
 

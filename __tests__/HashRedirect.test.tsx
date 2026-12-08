@@ -1,16 +1,17 @@
+import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest';
 import { render } from '@testing-library/react';
 import { useRouter } from 'next/navigation';
 import HashRedirect from '@/components/HashRedirect';
 
-jest.mock('next/navigation', () => ({
-  useRouter: jest.fn(),
+vi.mock('next/navigation', () => ({
+  useRouter: vi.fn(),
 }));
 
 describe('HashRedirect', () => {
-  const mockReplace = jest.fn();
+  const mockReplace = vi.fn();
 
   beforeEach(() => {
-    (useRouter as jest.Mock).mockReturnValue({
+    (useRouter as Mock).mockReturnValue({
       replace: mockReplace,
     });
     // Clear mock calls

@@ -1,4 +1,4 @@
-import '@testing-library/jest-dom';
+import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import CS from '@/app/cs/page';
 import Math from '@/app/math/page';

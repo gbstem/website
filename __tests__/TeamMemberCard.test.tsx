@@ -1,19 +1,19 @@
-import '@testing-library/jest-dom';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import TeamMemberCard from '@/components/team/TeamMemberCard';
 
 import { ImageProps } from 'next/image';
 
-jest.mock('next/image', () => {
-  return function MockImage(props: ImageProps) {
+vi.mock('next/image', () => ({
+  default: function MockImage(props: ImageProps) {
     const imgProps = { ...props } as React.ImgHTMLAttributes<HTMLImageElement> & {
       fill?: boolean | string;
     };
     delete imgProps.fill;
     // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
     return <img {...imgProps} />;
-  };
-});
+  },
+}));
 
 const mockProps = {
   name: 'Jane Doe',
